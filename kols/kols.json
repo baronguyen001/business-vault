@@ -1,0 +1,305 @@
+{
+  "kols": [
+    {
+      "slug": "vu-minh-tra",
+      "name": "Vũ Minh Trà",
+      "areas": [
+        "oem-nhap-hang",
+        "affiliate"
+      ],
+      "facebook": [
+        "https://www.facebook.com/vuminhtra1986"
+      ],
+      "substack": [],
+      "web": [],
+      "last_crawl": null
+    },
+    {
+      "slug": "shopeefarm",
+      "name": "Shopee Farm",
+      "areas": [
+        "oem-nhap-hang",
+        "affiliate"
+      ],
+      "facebook": [],
+      "substack": [],
+      "web": [
+        "https://shopeefarm.com/"
+      ],
+      "last_crawl": null
+    },
+    {
+      "slug": "linh-phan",
+      "name": "Linh Phan",
+      "areas": [
+        "kinh-doanh-tri-thuc"
+      ],
+      "facebook": [
+        "https://www.facebook.com/linhphan09"
+      ],
+      "substack": [
+        "www.freelancetofreedom.info",
+        "solobusinessweekly.substack.com"
+      ],
+      "web": [
+        "https://www.freelancetofreedom.info/"
+      ],
+      "last_crawl": null
+    },
+    {
+      "slug": "tram-nguyen",
+      "name": "tramnntmkt (bán hàng xuyên biên giới / dropship)",
+      "areas": [
+        "xuyen-bien-gioi",
+        "dropship"
+      ],
+      "facebook": [
+        "https://www.facebook.com/tramnntmkt"
+      ],
+      "seed_posts": [
+        "https://www.facebook.com/story.php?story_fbid=pfbid022cPB8Z4zkDcyCfdxv34k3YPNsxCiyv9X1V2Jomc1K4neVDVgBTNFbHaRqergT1RNl&id=100003561267778"
+      ],
+      "substack": [],
+      "web": [],
+      "last_crawl": null
+    },
+    {
+      "slug": "ho-quoc-tuan",
+      "name": "Hồ Quốc Tuấn (giáo sư kinh tế tại Anh)",
+      "areas": [
+        "kinh-te-vi-mo",
+        "tu-duy-van-hanh"
+      ],
+      "facebook": [
+        "https://www.facebook.com/tuanqho/"
+      ],
+      "substack": [
+        "hoquoctuan.substack.com"
+      ],
+      "web": [],
+      "last_crawl": null
+    },
+    {
+      "slug": "truong-phuong",
+      "name": "Trương Hà Phương",
+      "group": "viet",
+      "areas": [
+        "kinh-doanh-tri-thuc"
+      ],
+      "gmail_from": [
+        "phuong@truonghaphuong.com"
+      ],
+      "last_crawl": null
+    },
+    {
+      "slug": "thai-van-linh",
+      "name": "Thái Vân Linh (Skills Bridge / Làm Bạn Với AI)",
+      "group": "viet",
+      "areas": [
+        "kinh-doanh-tri-thuc"
+      ],
+      "gmail_from": [
+        "support@thaivanlinh.com"
+      ],
+      "last_crawl": null
+    },
+    {
+      "slug": "goon-nguyen",
+      "name": "Goon Nguyen",
+      "group": "viet",
+      "areas": [
+        "kinh-doanh-tri-thuc"
+      ],
+      "gmail_from": [
+        "goonnguyen@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "goonnguyen.substack.com"
+      ]
+    },
+    {
+      "slug": "vietnam-solo-expert",
+      "name": "Vietnam Solo Expert (cộng đồng Circle)",
+      "group": "viet",
+      "areas": [
+        "kinh-doanh-tri-thuc"
+      ],
+      "gmail_from": [
+        "notification.circle.so"
+      ],
+      "last_crawl": null
+    },
+    {
+      "slug": "founders-corner",
+      "name": "The Founders Corner",
+      "group": "founder",
+      "areas": [
+        "startup"
+      ],
+      "gmail_from": [
+        "thefoundercorner@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "thefoundercorner.substack.com"
+      ]
+    },
+    {
+      "slug": "lenny",
+      "name": "Lenny's Newsletter",
+      "group": "founder",
+      "areas": [
+        "startup",
+        "san-pham"
+      ],
+      "gmail_from": [
+        "lenny@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "lenny.substack.com"
+      ]
+    },
+    {
+      "slug": "marc-lou",
+      "name": "Marc Lou (indie hacker)",
+      "group": "founder",
+      "areas": [
+        "startup",
+        "solo"
+      ],
+      "gmail_from": [
+        "unicorne@mail.beehiiv.com"
+      ],
+      "last_crawl": null
+    },
+    {
+      "slug": "timo-mason",
+      "name": "Timo Mason",
+      "group": "founder",
+      "areas": [
+        "solo",
+        "kinh-doanh-tri-thuc"
+      ],
+      "gmail_from": [
+        "contact@timomason.com",
+        "timomason@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "timomason.substack.com"
+      ]
+    },
+    {
+      "slug": "noahpinion",
+      "name": "Noahpinion (Noah Smith)",
+      "group": "macro",
+      "areas": [
+        "kinh-te-vi-mo"
+      ],
+      "gmail_from": [
+        "noahpinion@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "noahpinion.substack.com"
+      ]
+    },
+    {
+      "slug": "contrarian-capitalist",
+      "name": "The Contrarian Capitalist",
+      "group": "macro",
+      "areas": [
+        "kinh-te-vi-mo",
+        "dau-tu"
+      ],
+      "gmail_from": [
+        "contrariancapitalist@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "contrariancapitalist.substack.com"
+      ]
+    },
+    {
+      "slug": "macro-mornings",
+      "name": "Macro Mornings",
+      "group": "macro",
+      "areas": [
+        "kinh-te-vi-mo"
+      ],
+      "gmail_from": [
+        "macromornings@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "macromornings.substack.com"
+      ]
+    },
+    {
+      "slug": "exponential-view",
+      "name": "Exponential View (Azeem Azhar)",
+      "group": "macro",
+      "areas": [
+        "kinh-te-vi-mo",
+        "cong-nghe"
+      ],
+      "gmail_from": [
+        "exponentialview@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "exponentialview.substack.com"
+      ]
+    },
+    {
+      "slug": "vc-corner",
+      "name": "The VC Corner",
+      "group": "vc",
+      "areas": [
+        "dau-tu",
+        "startup"
+      ],
+      "gmail_from": [
+        "thevccorner@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "thevccorner.substack.com"
+      ]
+    },
+    {
+      "slug": "a16z",
+      "name": "a16z",
+      "group": "vc",
+      "areas": [
+        "dau-tu",
+        "cong-nghe"
+      ],
+      "gmail_from": [
+        "a16z@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "a16z.substack.com"
+      ]
+    },
+    {
+      "slug": "fintech-wrap-up",
+      "name": "Fintech Wrap Up (Sam Boboev)",
+      "group": "vc",
+      "areas": [
+        "dau-tu",
+        "fintech"
+      ],
+      "gmail_from": [
+        "samboboev@substack.com"
+      ],
+      "last_crawl": null,
+      "substack": [
+        "samboboev.substack.com"
+      ]
+    }
+  ]
+}

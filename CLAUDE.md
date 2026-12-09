@@ -1,0 +1,38 @@
+# Dự án business: bài học kinh doanh, KOL, cơ hội
+
+Mục đích: ghi bài học kinh doanh và kinh nghiệm thực chiến → brainstorm, tìm và đánh giá cơ hội → lên plan → triển khai.
+Mảng hiện tại: `oem-nhap-hang`, `affiliate`, `kinh-doanh-tri-thuc` (sẽ thêm mảng sau).
+Ngôn ngữ: tiếng Việt có dấu đầy đủ.
+
+## Cấu trúc
+- `kols/kols.json`: danh sách KOL (slug, mảng, link FB/Substack/web, `last_crawl`).
+- `kols/<slug>/raw/*.jsonl`: dữ liệu gốc (facebook, substack, web, comments, transcripts). Không sửa tay.
+- `kols/<slug>/lessons.md`: bài học rút từ KOL này.
+- `lessons/<chu-de>.md`: bài học gom theo chủ đề, tổng hợp nhiều KOL.
+- `my-notes/`: kinh nghiệm thực chiến của chính chủ dự án (ưu tiên cao hơn bài học KOL).
+- `opportunities/`: `_template.md`, `_scorecard.md`, mỗi cơ hội một file.
+- `plans/`: plan triển khai cho cơ hội đã chọn.
+- `scripts/`: crawler. `.work/`: file tạm, có thể xoá.
+- Skill dự án: `.claude/skills/kol-lessons/` (crawl, cập nhật, đánh giá cơ hội).
+
+## Quy ước ghi bài học
+Mỗi bài học là một mục:
+```
+### <Tên ngắn của bài học>
+- Ý chính: 1–3 câu.
+- Chi tiết/con số: ví dụ cụ thể, số liệu, quy trình (nếu có).
+- Áp dụng: làm gì với nó (hành động cụ thể).
+- Nguồn: [KOL, YYYY-MM-DD](link) (nhiều nguồn thì liệt kê hết)
+- Tag: #oem #affiliate #tri-thuc #van-hanh #marketing #tu-duy ...
+```
+- Ý đã có thì thêm nguồn, bổ sung chi tiết, không viết lại mục mới.
+- Ghi rõ đâu là quảng cáo/bán khóa học của KOL, đâu là bài học thật. Không chép nguyên văn dài.
+- Comment chỉ lấy khi có Q&A hoặc phản biện thực chiến; transcript video là ASR chưa sửa nên tên riêng có thể sai.
+
+## Chấm cơ hội
+Dùng `opportunities/_template.md` (9 tiêu chí, thang 1–5). Ràng buộc vốn/thời gian của chủ dự án: xem `my-notes/rang-buoc.md` (riêng tư).
+
+## Crawl
+- Trình duyệt: dùng chung browser điều tra của `E:\content-factory` (CDP 9334, đã đăng nhập FB). Mở: `python E:/content-factory/scripts/research_browser.py open`. Không dùng cổng 9222/9333/9433.
+- Facebook chỉ đọc, nghỉ 2–3,5 giây giữa các lần cuộn; gặp checkpoint thì dừng ngay và báo user.
+- Crawl incremental: lần sau chỉ lấy bài mới.

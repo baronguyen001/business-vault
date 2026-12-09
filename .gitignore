@@ -1,0 +1,34 @@
+# Repo PUBLIC: chỉ commit code, cấu hình chung và docs/ đã mã hoá.
+# Mọi nội dung riêng tư (bài học, ghi chú, dữ liệu crawl, mail) KHÔNG commit dạng rõ;
+# chúng nằm trong docs/d/*.enc (AES-256-GCM) sau khi chạy scripts/build_site.py.
+
+# chặn mọi thứ, rồi mở từng mục được phép
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/CLAUDE.md
+!/.env.example
+!/scripts/
+!/docs/
+!/.claude/
+!/kols/
+!/opportunities/
+
+# kols: chỉ danh sách KOL công khai
+/kols/*
+!/kols/kols.json
+
+# opportunities: chỉ template
+/opportunities/*
+!/opportunities/_template.md
+
+# .claude: chỉ skill của dự án
+/.claude/*
+!/.claude/skills/
+
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
