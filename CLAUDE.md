@@ -36,3 +36,8 @@ Dùng `opportunities/_template.md` (9 tiêu chí, thang 1–5). Ràng buộc v�
 - Trình duyệt: dùng chung browser điều tra của `E:\content-factory` (CDP 9334, đã đăng nhập FB). Mở: `python E:/content-factory/scripts/research_browser.py open`. Không dùng cổng 9222/9333/9433.
 - Facebook chỉ đọc, nghỉ 2–3,5 giây giữa các lần cuộn; gặp checkpoint thì dừng ngay và báo user.
 - Crawl incremental: lần sau chỉ lấy bài mới.
+
+## Publish (bắt buộc)
+- Mỗi lần crawl, cập nhật bài học hay sửa tài liệu xong: chạy `python scripts/build_site.py` rồi commit + push, để trang https://baronguyen001.github.io/business-vault/ luôn mới.
+- Repo `baronguyen001/business-vault` là PUBLIC: `.gitignore` chỉ cho phép code, skill, `kols/kols.json`, template và `docs/` đã mã hoá. Trước khi push, chạy `git grep --cached` để kiểm không lộ email/mật khẩu.
+- Mật khẩu và salt nằm trong `.env` (`BUSINESS_VAULT_PASSWORD`, `BUSINESS_VAULT_SALT`). Giữ salt cố định để thiết bị đã "nhớ" không phải nhập lại.

@@ -4,7 +4,7 @@
   window.NV = window.NV || {};
 
   const MAGIC = "NVLT";
-  const PW_KEY = "nv.pw";
+  const PW_KEY = "bv.pw";
 
   class BadPasswordError extends Error {
     constructor(message = "Sai mật khẩu") {

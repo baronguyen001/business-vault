@@ -43,14 +43,17 @@
 <body>
 <div id="lock">
   <h1>Business vault</h1>
-  <form id="f"><input id="pw" type="password" placeholder="Mật khẩu" autocomplete="current-password" autofocus><button>Mở</button></form>
+  <form id="f"><input id="pw" type="password" placeholder="Mật khẩu" autocomplete="current-password" autofocus>
+    <label id="remrow" style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input id="rem" type="checkbox" checked style="width:auto"> Nhớ thiết bị này (không phải nhập lại)</label>
+    <button>Mở</button></form>
   <div id="err"></div>
 </div>
 <div id="app">
-  <nav id="nav"><input id="q" placeholder="Lọc tài liệu..."><div id="list"></div><div class="meta" id="meta"></div></nav>
+  <nav id="nav"><input id="q" placeholder="Lọc tài liệu..."><div id="list"></div><div class="meta" id="meta"></div><a href="#" id="forget" style="display:none;font-size:12px;color:var(--muted);margin-top:6px">Quên thiết bị này</a></nav>
   <main><button id="menu">☰ Tài liệu</button><article id="doc"></article></main>
 </div>
 <script src="assets/crypto.js"></script>
+<script src="assets/unlock-store.js"></script>
 <script>
 (function () {
   "use strict";
@@ -119,26 +122,45 @@
     mark(); window.scrollTo(0, 0); $("nav").classList.remove("open");
   }
 
-  async function unlock(pw) {
-    try {
-      MAN = await C.fetchJson("manifest.enc", pw);
-    } catch (e) {
-      $("err").textContent = e.name === "BadPasswordError" ? "Sai mật khẩu" : (e.message || "Lỗi tải dữ liệu");
-      C.clearPassword && C.clearPassword();
-      return;
+  // Nho thiet bi (giong news-vault): luu KHOA AES da dan xuat (non-extractable) vao IndexedDB, khong luu mat khau.
+  let SITE = null;
+  const S = window.NV.unlockStore;
+  async function site() { if (!SITE) SITE = await (await fetch("site.json", { cache: "no-store" })).json(); return SITE; }
+  async function fp() { const s = await site(); return S.fingerprint(s.salt, s.kdf_iterations); }
+
+  async function unlock(secret, opts) {
+    MAN = await C.fetchJson("manifest.enc", secret);
+    PW = secret;
+    if (typeof secret === "string") {
+      C.savePassword && C.savePassword(secret);
+      if (opts && opts.remember && S && S.isSupported()) {
+        try { const s = await site(); await S.save(await C.keyFor(secret, s.salt, s.kdf_iterations), await fp()); } catch (e) {}
+      }
     }
-    PW = pw; C.savePassword && C.savePassword(pw);
     $("lock").style.display = "none"; $("app").classList.add("on");
     $("meta").textContent = "Cập nhật: " + MAN.built.replace("T", " ");
+    if (S && S.isSupported()) $("forget").style.display = "block";
     renderList(""); show();
   }
 
-  $("f").addEventListener("submit", (e) => { e.preventDefault(); $("err").textContent = "Đang giải mã..."; unlock($("pw").value); });
+  async function auto() {
+    const pw = C.loadPassword && C.loadPassword();
+    if (pw) { try { await unlock(pw); return; } catch (e) { C.clearPassword(); } }
+    if (S && S.isSupported()) {
+      try { const key = await S.load(await fp()); if (key) { await unlock(key); return; } } catch (e) { try { await S.clear(); } catch (_) {} }
+    } else { $("remrow").style.display = "none"; }
+  }
+
+  $("f").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("err").textContent = "Đang giải mã...";
+    try { await unlock($("pw").value, { remember: $("rem").checked }); $("err").textContent = ""; }
+    catch (err) { $("err").textContent = err.name === "BadPasswordError" ? "Sai mật khẩu" : (err.message || "Lỗi tải dữ liệu"); C.clearPassword(); }
+  });
+  $("forget").addEventListener("click", async (e) => { e.preventDefault(); try { await S.clear(); } catch (_) {} C.clearPassword(); location.hash = ""; location.reload(); });
   $("q").addEventListener("input", (e) => renderList(e.target.value));
   $("menu").addEventListener("click", () => $("nav").classList.toggle("open"));
   window.addEventListener("hashchange", () => PW && show());
-  const saved = C.loadPassword && C.loadPassword();
-  if (saved) unlock(saved);
+  auto();
 })();
 </script>
 </body>

@@ -5,7 +5,7 @@ Mat khau: BUSINESS_VAULT_PASSWORD trong .env (git-ignored). Ten file blob la has
 Dinh dang container NVLT giong E:/news-vault/newsvault/crypto.py (PBKDF2-HMAC-SHA256 250k + AES-GCM, noi dung zlib),
 giai ma phia trinh duyet bang docs/assets/crypto.js (copy tu news-vault).
 """
-import hashlib, json, os, shutil, struct, zlib
+import base64, hashlib, json, os, shutil, struct, zlib
 from datetime import datetime
 from pathlib import Path
 
@@ -51,12 +51,17 @@ def title_of(path, text):
 
 def main():
     password = env("BUSINESS_VAULT_PASSWORD")
-    salt = os.urandom(16)  # 1 salt cho ca lan build -> trinh duyet chi PBKDF2 1 lan
+    # salt CO DINH (BUSINESS_VAULT_SALT trong .env): khoa "nho thiet bi" luu o trinh duyet van dung sau moi lan build.
+    # Doi mat khau hoac salt -> moi thiet bi da nho phai nhap lai.
+    salt = base64.b64decode(env("BUSINESS_VAULT_SALT"))
     if (DOCS / "d").exists():
         shutil.rmtree(DOCS / "d")
     (DOCS / "d").mkdir(parents=True)
     (DOCS / "assets").mkdir(exist_ok=True)
     shutil.copy(ROOT / "scripts" / "site_crypto.js", DOCS / "assets" / "crypto.js")
+    shutil.copy(ROOT / "scripts" / "site_unlock_store.js", DOCS / "assets" / "unlock-store.js")
+    # cong khai: chi salt + so vong PBKDF2 (can de dan xuat lai khoa da nho), khong lo noi dung
+    (DOCS / "site.json").write_text(json.dumps({"salt": base64.b64encode(salt).decode(), "kdf_iterations": ITER}), encoding="utf-8")
     shutil.copy(ROOT / "scripts" / "site_index.html", DOCS / "index.html")
     (DOCS / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
