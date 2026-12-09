@@ -19,7 +19,9 @@ description: Dự án E:\business. Crawl/cập nhật bài của các KOL kinh d
 3. Rút bài học từ bản ghi MỚI (so với ngày "Nguồn đã xử lý" ở đầu `kols/<slug>/lessons.md`): giao sub-agent Sonnet đọc raw theo lô (không in cả file), cập nhật `kols/<slug>/lessons.md` theo đúng định dạng; ý trùng thì thêm nguồn. Cập nhật dòng "Nguồn đã xử lý".
 4. Gộp vào `lessons/<chủ-đề>.md` (oem-nhap-hang, affiliate, kinh-doanh-tri-thuc, tu-duy-van-hanh): thêm bài học mới, gắn nguồn KOL, không trùng.
 5. Cập nhật `last_crawl` trong `kols/kols.json` (sửa bằng Edit tool, không dùng Bash để ghi JSON). Ghi `00_HISTORY_vi.md`.
-6. Báo Telegram: số bài mới từng KOL, 3–5 bài học mới đáng giá nhất, cơ hội gợi ý (nếu có).
+6. Publish bản mã hoá: `python scripts/build_site.py`, rồi `git add -A && git commit -m "Cập nhật bài học <ngày>" && git push` (repo public `baronguyen001/business-vault`; `.gitignore` chỉ cho phép code + `docs/` mã hoá; trước khi push chạy `git grep --cached` kiểm không lộ email/mật khẩu). Trang: https://baronguyen001.github.io/business-vault/ (mật khẩu `BUSINESS_VAULT_PASSWORD` trong `.env`).
+7. Đóng tab đã mở; nếu không còn ai dùng browser 9334 thì `research_browser.py close`.
+8. Báo Telegram: số bài mới từng KOL, 3–5 bài học mới đáng giá nhất, cơ hội gợi ý (nếu có).
 
 ## B. Thêm KOL mới
 - Thêm một mục vào `kols/kols.json` (slug kebab-case, name, areas, facebook/substack/web). Substack có custom domain: lấy domain qua `https://substack.com/api/v1/user/<handle>/public_profile` (publicationUsers[].publication.custom_domain hoặc subdomain.substack.com).
