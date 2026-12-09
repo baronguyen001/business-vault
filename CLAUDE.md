@@ -12,8 +12,9 @@ Ngôn ngữ: tiếng Việt có dấu đầy đủ.
 - `my-notes/`: kinh nghiệm thực chiến của chính chủ dự án (ưu tiên cao hơn bài học KOL).
 - `opportunities/`: `_template.md`, `_scorecard.md`, mỗi cơ hội một file.
 - `plans/`: plan triển khai cho cơ hội đã chọn.
+- `research/shops/`: báo cáo mổ shop TikTok/Shopee; `research/fastmoss/`, `research/shopee/`: dữ liệu thô (không commit).
 - `scripts/`: crawler. `.work/`: file tạm, có thể xoá.
-- Skill dự án: `.claude/skills/kol-lessons/` (crawl, cập nhật, đánh giá cơ hội).
+- Skill dự án: `.claude/skills/kol-lessons/` (crawl, cập nhật, đánh giá cơ hội); `.claude/skills/shop-research/` (điều tra doanh số shop qua FastMoss + shopeeanalytics).
 
 ## Quy ước ghi bài học
 Mỗi bài học là một mục:

@@ -20,6 +20,7 @@ SOURCES = [
     ("Tổng hợp", ["BAI-HOC-TONG-HOP.md"]),
     ("Cơ hội", ["opportunities/_scorecard.md", "opportunities/*.md"]),
     ("Plan", ["plans/*.md"]),
+    ("Nghiên cứu shop", ["research/shops/*.md"]),
     ("Bài học theo chủ đề", ["lessons/*.md"]),
     ("Bài học theo KOL", ["kols/*/lessons.md"]),
     ("Ghi chú của tôi", ["my-notes/*.md"]),
