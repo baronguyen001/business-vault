@@ -11,6 +11,7 @@ Mục đích: lấy số liệu ước tính của một gian hàng (doanh thu, 
 - Browser điều tra dùng chung `E:\content-factory` (CDP 9334). Chưa mở thì: `python E:/content-factory/scripts/research_browser.py open`. Không dùng cổng 9222/9333/9433.
 - User đã đăng nhập FastMoss (Google) và shopeeanalytics.com trong Chrome đó. Hết phiên đăng nhập thì nhờ user đăng nhập lại, KHÔNG tự nhập mật khẩu.
 - FastMoss đang là tài khoản free: xem được số 7/28 ngày, bấm chuyển trang bảng (5 dòng/trang). Nút "Xuất dữ liệu" và 90/180 ngày có thể cần gói trả phí.
+- Khi FastMoss hết hạn dùng thử, bị giới hạn lượt xem, hoặc trang yêu cầu nâng cấp mới xem được số (response `userPayTrial`/`userInfo` đổi trạng thái, bảng trống, popup "Nâng cấp"): DỪNG và báo user qua Telegram để user đổi sang tài khoản khác (user yêu cầu 09/12/2026). Không tự đăng ký tài khoản mới.
 
 ## Quy tắc (chống bị chặn)
 - KHÔNG gọi API FastMoss trực tiếp: API có chữ ký `fm-sign`, gọi tay sẽ bị `MSG_SAFE_0001`. Chỉ mở trang, cuộn, bấm chuyển trang, rồi bắt response JSON mà trang tự gọi.
@@ -38,6 +39,14 @@ python scripts/shopee_shop.py --report-only research/shopee/<id>_<ngày>/raw.jso
 - Lấy được (30 ngày): doanh thu ước tính (giá hiện tại × lượt bán), lượt bán, số mã, mã chưa bán, top sản phẩm kèm % hoa hồng affiliate, ngành, phân khúc giá, biến động giá/lượt bán theo ngày.
 - Lần đầu phân tích một shop, shopeeanalytics cần thời gian thu thập (script chờ tối đa 3 phút).
 - Không có dữ liệu KOC/live như TikTok.
+
+## Top shop Shopee theo ngành
+```
+python scripts/shopee_market.py                       # thời trang, công nghệ, mỹ phẩm
+python scripts/shopee_market.py --sector my-pham      # thoi-trang | cong-nghe | my-pham (từ khoá sửa trong SECTORS)
+```
+- Dùng "Nghiên cứu thị trường" (`/vn/search/market?keywords=<kw>&cat_id=<id>`): mỗi từ khoá trả toàn cảnh (số shop, doanh thu, điểm Đại dương xanh), top 10 shop và top sản phẩm.
+- Báo cáo `research/shops/shopee-top-shop-<ngày>.md`. Sau đó chọn shop độc lập (không phải Mall của hãng lớn) để mổ bằng `shopee_shop.py`.
 
 ## Viết nhận định (bắt buộc sau khi chạy script)
 Script tạo `research/shops/<sàn>-<slug>-<ngày>.md` với số liệu và mục "Nhận định (Claude viết)". Claude điền:
