@@ -1,5 +1,7 @@
 {
   "kols": [
+    {"slug": "hong-phuc-nguyen", "name": "Hong Phuc Nguyen (IT, tự build sản phẩm AI coworker)", "group": "viet", "areas": ["solo-ai", "san-pham-ai"], "facebook": ["https://www.facebook.com/profile.php?id=100001034249186"], "last_crawl": null},
+    {"slug": "nhom-10000-case-study-claude", "name": "Nhóm FB: 10.000 Case Study Claude AI", "group": "viet", "kind": "fb-group", "areas": ["solo-ai", "ung-dung-ai"], "facebook": ["https://www.facebook.com/groups/1417944787082580/"], "max_posts": 200, "last_crawl": null},
     {
       "slug": "vu-minh-tra",
       "name": "Vũ Minh Trà",
