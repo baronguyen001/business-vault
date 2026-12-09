@@ -22,6 +22,9 @@ from urllib.parse import quote
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import svgcharts  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 CDP = "http://127.0.0.1:9334"
 BASE = "https://www.fastmoss.com/vi"
@@ -163,6 +166,20 @@ def pct(a, b) -> str:
     return f"{100*a/b:.1f}%".replace(".", ",") if b else "-"
 
 
+def charts(trend, sa, ch, lab):
+    """Biểu đồ SVG inline: doanh thu theo ngày, doanh thu theo tầng follow của KOC, doanh thu theo kênh bán."""
+    out = []
+    pts = [(x["dt"][5:], x.get("inc_sale_amount") or 0) for x in trend]
+    out.append(svgcharts.line_chart("Doanh thu theo ngày (28 ngày)", pts))
+    order = ["<=1k", "1k-5k", "5k-10k", "10k-50k", "50k-100k", ">100k"]
+    if sa:
+        rows = sorted(sa, key=lambda x: order.index(x["label"]) if x["label"] in order else 9)
+        out.append(svgcharts.hbar_chart("Doanh thu theo tầng follow của KOC", [(r["label"] + " follow", r["value"], "") for r in rows], label_w=110))
+    if ch:
+        out.append(svgcharts.hbar_chart("Doanh thu theo kênh bán", [(lab.get(c["source"], c["source"]), c.get("sale_amount") or 0, c["propotion"].replace(".", ",")) for c in ch], label_w=170))
+    return out
+
+
 def report(raw: dict) -> str:
     info, base, recent = D(raw, "shop/V3/baseInfo"), D(raw, "shop/v3/base"), D(raw, "shop/v3/recentData")
     tot = (recent.get("list") or {}).get("total_info") or {}
@@ -226,11 +243,26 @@ def report(raw: dict) -> str:
         own = [x for x in lives if x.get("is_shop") == 1]
         avg_h = sum((x.get("duration") or 0) for x in own) / len(own) / 3600 if own else 0
         L.append(f"12. Live của shop: TB {str(round(avg_h, 1)).replace('.', ',')} giờ/phiên, ~{sum(x.get('product_count') or 0 for x in own)//max(len(own),1)} mẫu/phiên; phiên tốt nhất {vnd(best.get('sale_amount'))} với {best.get('total_user_show','?')} lượt vào ({best.get('duration_show','')})")
+    L += ["", "## Biểu đồ", ""] + [c + "\n" for c in charts(trend, sa, ch, lab) if c]
     L += ["", "## Top sản phẩm (28 ngày)", "", "| # | Sản phẩm | Giá | Lên kệ | Bán | Doanh thu | KOC |", "|---|---|---|---|---|---|---|"]
     for i, g in enumerate(sorted(sold_items, key=lambda g: -(g.get("sale_amount") or 0))[:15], 1):
         L.append(f"| {i} | {g['title'][:55]} | {g.get('price')} | {g.get('ctime','')[:10]} | {g.get('sold_count')} | {vnd(g.get('sale_amount'))} | {g.get('relate_author_count')} |")
     L += ["", "## Nhận định (Claude viết)", "", "- (điền: shop thắng nhờ gì, 3 điều shop nhỏ học được, cơ hội affiliate/nhập hàng)", ""]
     return "\n".join(L)
+
+
+def keep_insight(out: Path, md: str) -> str:
+    """Dựng lại báo cáo thì giữ phần '## Nhận định' đã viết tay trong file cũ (nếu khác bản mẫu)."""
+    if not out.exists():
+        return md
+    old = out.read_text(encoding="utf-8")
+    k = "\n## Nhận định"
+    if k not in old or k not in md:
+        return md
+    tail = old[old.index(k):]
+    if "(điền:" in tail:
+        return md
+    return md[:md.index(k)] + tail
 
 
 def main():
@@ -258,6 +290,7 @@ def main():
     name = (D(raw, "shop/V3/baseInfo").get("shop_name")) or raw["seller_id"]
     out = ROOT / "research" / "shops" / f"tiktok-{slugify(name)}-{raw['collected'][:10].replace('-', '')}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
+    md = keep_insight(out, md)
     out.write_text(md, encoding="utf-8")
     print("báo cáo:", out)
 

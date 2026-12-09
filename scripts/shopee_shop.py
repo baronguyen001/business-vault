@@ -18,6 +18,9 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import svgcharts  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 CDP = "http://127.0.0.1:9334"
 SA = "https://www.shopeeanalytics.com/vn"
@@ -120,6 +123,9 @@ def report(raw: dict) -> str:
     if aff:
         L.append("7. Hoa hồng affiliate (sản phẩm gợi ý): " + "; ".join(
             f"{p['name'][:40]} {p.get('commission_percent')}% ({num(p.get('sales'))} bán)" for p in aff[:5]))
+    cg = [svgcharts.hbar_chart("Doanh thu ước tính theo phân khúc giá (30 ngày)", [(x["label"], x.get("revenue_est") or 0, f"{num(x.get('total_sold'))} bán") for x in (a.get("price_segments") or [])], label_w=110),
+          svgcharts.hbar_chart("Doanh thu theo ngành (30 ngày)", [(c["name"][:28], c.get("revenue_est") or 0, f"{str(c.get('revenue_share')).replace('.', ',')}%") for c in cats[:6]], label_w=190)]
+    L += ["", "## Biểu đồ", ""] + [c + "\n" for c in cg if c]
     L += ["", "## Top sản phẩm (30 ngày)", "", "| # | Sản phẩm | Giá | Bán 30 ngày | Doanh thu | ★ | Hoa hồng |", "|---|---|---|---|---|---|---|"]
     for i, p in enumerate(top[:15], 1):
         cr = p.get("commission_rate")
@@ -129,6 +135,20 @@ def report(raw: dict) -> str:
         L += ["", f"Biến động {raw['changes'].get('from')} → {raw['changes'].get('to')}: lượt bán 30 ngày {num(ch.get('sold_30d_from'))} → {num(ch.get('sold_30d_to'))}; {ch.get('rising_count')} mã tăng, {ch.get('falling_count')} mã giảm, {ch.get('price_changed')} mã đổi giá."]
     L += ["", "## Nhận định (Claude viết)", "", "- (điền: shop thắng nhờ gì, điều học được, cơ hội affiliate/nhập hàng)", ""]
     return "\n".join(L)
+
+
+def fastmoss_keep(out: Path, md: str) -> str:
+    """Dựng lại báo cáo thì giữ phần '## Nhận định' đã viết tay trong file cũ (nếu khác bản mẫu)."""
+    if not out.exists():
+        return md
+    old = out.read_text(encoding="utf-8")
+    k = "\n## Nhận định"
+    if k not in old or k not in md:
+        return md
+    tail = old[old.index(k):]
+    if "(điền:" in tail:
+        return md
+    return md[:md.index(k)] + tail
 
 
 def main():
@@ -150,7 +170,7 @@ def main():
     name = raw["analysis"]["shop"].get("name") or str(raw["analysis"]["shop"]["shop_id"])
     out = ROOT / "research" / "shops" / f"shopee-{slugify(name)}-{raw['collected'][:10].replace('-', '')}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(report(raw), encoding="utf-8")
+    out.write_text(fastmoss_keep(out, report(raw)), encoding="utf-8")
     print("báo cáo:", out)
 
 
