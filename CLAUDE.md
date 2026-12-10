@@ -37,6 +37,8 @@ Dùng `opportunities/_template.md` (9 tiêu chí, thang 1–5). Ràng buộc v�
 - Trình duyệt: dùng chung browser điều tra của `E:\content-factory` (CDP 9334, đã đăng nhập FB). Mở: `python E:/content-factory/scripts/research_browser.py open`. Không dùng cổng 9222/9333/9433.
 - Facebook chỉ đọc, nghỉ 2–3,5 giây giữa các lần cuộn; gặp checkpoint thì dừng ngay và báo user.
 - Crawl incremental: lần sau chỉ lấy bài mới.
+- Việc crawl dài (nhiều KOL, comment, transcript, chụp ảnh) chạy bằng hàng đợi `scripts/run_queueN.sh` dùng `scripts/queue_lib.sh` (mỗi bước có timeout, chờ RAM trống ≥ 3 GB và commit còn ≥ 4 GB, tự chạy lại khi script thoát 75/124), khởi động bằng Start-Process với Git Bash `E:\Git\bin\bash.exe` để Claude Code không tự dừng khi thiếu RAM. Script Playwright mới phải gọi `watchdog.start()` + `watchdog.beat()` (`scripts/watchdog.py`). Không sửa file hàng đợi đang chạy; tạo file mới. (Bài học 10/12/2026: MemoryError làm script treo, hàng đợi kẹt 2,5 giờ.)
+- Chrome 9334 chạy lâu với FB sẽ chậm dần (timeout khi điều hướng). `research_browser.py close` có thể không tắt được ("Van con chay"), khi đó tắt các process chrome có `content-factory\research-browser` rồi `open` lại; kiểm `CreationDate` để chắc đã khởi động lại.
 
 ## Publish (bắt buộc)
 - Mỗi lần crawl, cập nhật bài học hay sửa tài liệu xong: chạy `python scripts/build_site.py` rồi commit + push, để trang https://baronguyen001.github.io/business-vault/ luôn mới.

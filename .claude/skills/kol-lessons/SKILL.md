@@ -33,6 +33,7 @@ description: Dự án E:\business. Crawl/cập nhật bài của các KOL kinh d
 - Cập nhật `opportunities/_scorecard.md`. Cơ hội chọn "Làm thử" thì tạo plan trong `plans/`.
 
 ## Ghi chú kỹ thuật (đã kiểm chứng 09/12/2026)
+- Chạy crawl dài: xem `CLAUDE.md` mục Crawl (hàng đợi `scripts/queue_lib.sh` + `scripts/watchdog.py`, chạy bằng Start-Process). Ảnh bài gốc: `python scripts/shot_posts.py` (chụp popup bài qua CDP `Page.captureScreenshot`, bỏ reel/video), sau đó build.
 - FB timeline: bài = tổ tiên gần nhất của `[data-ad-rendering-role=story_message]` có chứa like_button. Mốc thời gian là anchor đầu tiên có href bắt đầu `?__cft__`; hover thì href thành permalink thật và `[role=tooltip]` hiện ngày.
 - Bài FB không có caption (video trần) bị bỏ qua. Một số bài lỗi `scroll_into_view` do FB virtualize DOM, chấp nhận mất vài bài.
 - Substack archive phân trang bằng `nextCursor` (tham số `offset` bị 400). Bài trả phí chỉ có phần mở đầu.

@@ -89,23 +89,27 @@ def build_shots(lessons, password, salt):
     """Ảnh chụp bài gốc (scripts/shot_posts.py ghi research/shots/index.json {url: file}).
     Chỉ đưa lên ảnh của nguồn đang được trích; mỗi ảnh một file docs/s/<id>.enc. Trả về {url: id}."""
     out_dir = DOCS / "s"
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
     idx_f = SHOTS / "index.json"
-    if not idx_f.exists():
-        return {}
-    idx = json.loads(idx_f.read_text(encoding="utf-8"))
+    idx = json.loads(idx_f.read_text(encoding="utf-8")) if idx_f.exists() else {}
     used = {s["url"] for l in lessons for s in l.get("sources", []) if s.get("url")}
-    res = {}
+    res, keep = {}, set()
     for url, fn in idx.items():
         f = SHOTS / fn
         if url not in used or not f.is_file():
             continue
+        data = f.read_bytes()
+        # ten file co dinh theo noi dung anh: anh khong doi thi giu nguyen file .enc cu,
+        # tranh moi lan build sinh blob moi lam phinh repo (IV ngau nhien)
+        hid = hashlib.sha256((password + "shot:" + url + hashlib.sha1(data).hexdigest()).encode()).hexdigest()[:20]
         out_dir.mkdir(parents=True, exist_ok=True)
-        hid = hashlib.sha256((password + "shot:" + url).encode()).hexdigest()[:20]
-        img = "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()
-        (out_dir / f"{hid}.enc").write_bytes(encrypt({"url": url, "img": img}, password, salt))
-        res[url] = hid
+        if not (out_dir / f"{hid}.enc").exists():
+            img = "data:image/webp;base64," + base64.b64encode(data).decode()
+            (out_dir / f"{hid}.enc").write_bytes(encrypt({"url": url, "img": img}, password, salt))
+        res[url] = hid; keep.add(f"{hid}.enc")
+    if out_dir.exists():
+        for old in out_dir.glob("*.enc"):
+            if old.name not in keep:
+                old.unlink()
     return res
 
 

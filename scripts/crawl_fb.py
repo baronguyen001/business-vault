@@ -17,6 +17,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, urlencode
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import watchdog  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 CDP = "http://127.0.0.1:9334"
 MONTHS = {m: i + 1 for i, m in enumerate("january february march april may june july august september october november december".split())}
@@ -121,6 +124,7 @@ def main():
     ap.add_argument("--max-posts", type=int, default=300)
     ap.add_argument("--full", action="store_true", help="khong dung khi gap bai da co (lan crawl dau / vet lai)")
     a = ap.parse_args()
+    watchdog.start()
     cfg = {k["slug"]: k for k in json.loads((ROOT / "kols/kols.json").read_text(encoding="utf-8"))["kols"]}[a.kol]
     since = datetime.now() - timedelta(days=30 * a.months)
     out = ROOT / "kols" / a.kol / "raw" / "facebook.jsonl"
@@ -139,6 +143,7 @@ def main():
                 done, old_streak, seen_streak, stale, new = 0, 0, 0, 0, 0
                 with out.open("a", encoding="utf-8") as fh:
                     while new < a.max_posts:
+                        watchdog.beat()
                         check_block(pg)
                         total = pg.evaluate(MARK)
                         if total == done:

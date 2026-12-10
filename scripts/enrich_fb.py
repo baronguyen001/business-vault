@@ -10,6 +10,9 @@ Transcript: model tai 1 lan; HF_HOME=E:/ai-models/hf. Audio tam xoa ngay sau khi
 import argparse, json, os, random, subprocess, sys, tempfile, time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import watchdog  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 CF = Path("E:/content-factory/scripts")
 
@@ -30,6 +33,7 @@ def comments(a, posts, out):
         pg = b.contexts[0].new_page()
         try:
             for i, p in enumerate(todo, 1):
+                watchdog.beat()
                 try:
                     data = fc.fetch_facebook(pg, p["url"])
                 except SystemExit:
@@ -66,8 +70,10 @@ def transcripts(a, posts, out):
     todo = [p for p in todo if p["url"] not in done][: a.limit]
     print(f"transcripts: {len(todo)} video", flush=True)
     model = WhisperModel(a.model, device="cpu", compute_type="int8")
+    watchdog.STALL_MIN = max(watchdog.STALL_MIN, 45)  # whisper 1 video dai co the lau
     with out.open("a", encoding="utf-8") as fh:
         for i, p in enumerate(todo, 1):
+            watchdog.beat()
             dur = duration(p["url"])
             rec = {"url": p["url"], "duration_s": dur, "model": a.model}
             if dur is None:
@@ -98,6 +104,7 @@ def main():
     ap.add_argument("--model", default="small")
     ap.add_argument("--max-min", type=float, default=90)
     a = ap.parse_args()
+    watchdog.start()
     raw = ROOT / "kols" / a.kol / "raw"
     posts = load(raw / "facebook.jsonl")
     if a.what == "comments":
