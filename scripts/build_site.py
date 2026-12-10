@@ -8,7 +8,7 @@ giai ma phia trinh duyet bang docs/assets/crypto.js (copy tu news-vault).
 Ngoai tai lieu md, build con sinh (deu ma hoa): docs/lessons.enc (bai hoc co cau truc + diem + KOL),
 docs/changes.enc (nhat ky thay doi, giu 30 lan build gan nhat). Thu vien marked + DOMPurify nam o scripts/vendor/.
 """
-import base64, hashlib, json, os, shutil, struct, sys, zlib
+import base64, hashlib, json, os, re, shutil, struct, sys, zlib
 from datetime import date, datetime
 from pathlib import Path
 
@@ -66,6 +66,47 @@ def decrypt(blob, password, salt):
         return json.loads(zlib.decompress(AESGCM(key).decrypt(iv, blob[21 + len(salt):], None)).decode())
     except Exception:
         return None
+
+
+IMG_RE = re.compile(r"!\[([^\]]*)\]\((img/[A-Za-z0-9_.-]+\.(?:webp|png|jpe?g))\)")
+
+
+def inline_images(text, base):
+    """Ảnh cục bộ (img/...) nhúng thành data URI để mã hoá cùng tài liệu; không để link ngoài."""
+    def rep(m):
+        f = base / m.group(2)
+        if not f.is_file():
+            return ""
+        mime = "image/webp" if f.suffix == ".webp" else "image/png" if f.suffix == ".png" else "image/jpeg"
+        return f'<img class="thumb" alt="{m.group(1)}" src="data:{mime};base64,{base64.b64encode(f.read_bytes()).decode()}">'
+    return IMG_RE.sub(rep, text)
+
+
+SHOTS = ROOT / "research" / "shots"
+
+
+def build_shots(lessons, password, salt):
+    """Ảnh chụp bài gốc (scripts/shot_posts.py ghi research/shots/index.json {url: file}).
+    Chỉ đưa lên ảnh của nguồn đang được trích; mỗi ảnh một file docs/s/<id>.enc. Trả về {url: id}."""
+    out_dir = DOCS / "s"
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    idx_f = SHOTS / "index.json"
+    if not idx_f.exists():
+        return {}
+    idx = json.loads(idx_f.read_text(encoding="utf-8"))
+    used = {s["url"] for l in lessons for s in l.get("sources", []) if s.get("url")}
+    res = {}
+    for url, fn in idx.items():
+        f = SHOTS / fn
+        if url not in used or not f.is_file():
+            continue
+        out_dir.mkdir(parents=True, exist_ok=True)
+        hid = hashlib.sha256((password + "shot:" + url).encode()).hexdigest()[:20]
+        img = "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()
+        (out_dir / f"{hid}.enc").write_bytes(encrypt({"url": url, "img": img}, password, salt))
+        res[url] = hid
+    return res
 
 
 def title_of(path, text):
@@ -148,7 +189,7 @@ def main():
                 if p in seen or not p.is_file():
                     continue
                 seen.add(p)
-                text = p.read_text(encoding="utf-8")
+                text = inline_images(p.read_text(encoding="utf-8"), p.parent)
                 rel = p.relative_to(ROOT).as_posix()
                 hid = hashlib.sha256((password + rel).encode()).hexdigest()[:20]
                 (DOCS / "d" / f"{hid}.enc").write_bytes(encrypt({"path": rel, "md": text}, password, salt))
@@ -170,8 +211,9 @@ def main():
         n_th = sum(1 for l in lessons if l["origin"] == "tonghop" and l["type"] == "lesson" and k["slug"] in l["kols"])
         kol_info.append({"slug": k["slug"], "name": k["name"].split("(")[0].strip(), "full": k["name"], "areas": k.get("areas", []),
                          "icons": km.icons(k["slug"]), "n_raw": n_raw, "n_th": n_th, "new": k["slug"] in kols_new_lessons})
+    shots = build_shots(lessons, password, salt)
     payload = {"built": built, "today": date.today().isoformat(), "lessons": lessons, "kols": kol_info, "scoring": lp.SCORING_DOC,
-               "kols_seen": sorted(kol_has), "mark_label": lp.MARK_LABEL}
+               "kols_seen": sorted(kol_has), "mark_label": lp.MARK_LABEL, "shots": shots}
     (DOCS / "lessons.enc").write_bytes(encrypt({**payload}, password, salt))
     (DOCS / "changes.enc").write_bytes(encrypt(changes, password, salt))
 
@@ -180,7 +222,7 @@ def main():
     cf = [l for l in lessons if l["type"] == "conflict"]
     op = [l for l in lessons if l["type"] == "opportunity"]
     raw = [l for l in lessons if l["origin"] == "kol"]
-    print(f"docs/: {n} tai lieu da ma hoa")
+    print(f"docs/: {n} tai lieu da ma hoa, {len(shots)} anh bai goc")
     print(f"bai hoc: {len(th)} tong hop + {len(cf)} mau thuan = {len(th) + len(cf)} muc; {len(op)} co hoi; {len(raw)} bai tho "
           f"(bo qua {len(skipped)} muc khong phai bai hoc); moi: {len(new_ids)}; review_due: {sum(1 for l in lessons if l['review_due'])}")
     print(f"canh bao: {len(warns)}")

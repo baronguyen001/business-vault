@@ -19,7 +19,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import svgcharts  # noqa: E402
+import svgcharts
+import shop_img  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CDP = "http://127.0.0.1:9334"
@@ -129,7 +130,7 @@ def report(raw: dict) -> str:
     L += ["", "## Top sản phẩm (30 ngày)", "", "| # | Sản phẩm | Giá | Bán 30 ngày | Doanh thu | ★ | Hoa hồng |", "|---|---|---|---|---|---|---|"]
     for i, p in enumerate(top[:15], 1):
         cr = p.get("commission_rate")
-        L.append(f"| {i} | [{p['name'][:55]}]({p.get('link')}) | {vnd(p.get('price'))} | {num(p.get('sales'))} | {vnd(p.get('revenue_est'))} | {p.get('rating')} | {f'{cr*100:.0f}%' if cr else '-'} |")
+        L.append(f"| {i} | {shop_img.cell(p.get('image'))}[{p['name'][:55]}]({p.get('link')}) | {vnd(p.get('price'))} | {num(p.get('sales'))} | {vnd(p.get('revenue_est'))} | {p.get('rating')} | {f'{cr*100:.0f}%' if cr else '-'} |")
     ch = (raw.get("changes") or {}).get("totals") or {}
     if ch:
         L += ["", f"Biến động {raw['changes'].get('from')} → {raw['changes'].get('to')}: lượt bán 30 ngày {num(ch.get('sold_30d_from'))} → {num(ch.get('sold_30d_to'))}; {ch.get('rising_count')} mã tăng, {ch.get('falling_count')} mã giảm, {ch.get('price_changed')} mã đổi giá."]

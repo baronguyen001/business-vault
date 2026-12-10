@@ -23,7 +23,8 @@ from urllib.parse import quote
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import svgcharts  # noqa: E402
+import svgcharts
+import shop_img  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CDP = "http://127.0.0.1:9334"
@@ -246,7 +247,7 @@ def report(raw: dict) -> str:
     L += ["", "## Biểu đồ", ""] + [c + "\n" for c in charts(trend, sa, ch, lab) if c]
     L += ["", "## Top sản phẩm (28 ngày)", "", "| # | Sản phẩm | Giá | Lên kệ | Bán | Doanh thu | KOC |", "|---|---|---|---|---|---|---|"]
     for i, g in enumerate(sorted(sold_items, key=lambda g: -(g.get("sale_amount") or 0))[:15], 1):
-        L.append(f"| {i} | {g['title'][:55]} | {g.get('price')} | {g.get('ctime','')[:10]} | {g.get('sold_count')} | {vnd(g.get('sale_amount'))} | {g.get('relate_author_count')} |")
+        L.append(f"| {i} | {shop_img.cell(g.get('img'))}{g['title'][:55]} | {g.get('price')} | {g.get('ctime','')[:10]} | {g.get('sold_count')} | {vnd(g.get('sale_amount'))} | {g.get('relate_author_count')} |")
     L += ["", "## Nhận định (Claude viết)", "", "- (điền: shop thắng nhờ gì, 3 điều shop nhỏ học được, cơ hội affiliate/nhập hàng)", ""]
     return "\n".join(L)
 

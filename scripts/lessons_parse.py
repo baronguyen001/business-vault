@@ -150,7 +150,7 @@ def parse_sources(s: str, km: KolMap, warn, ctx: str, default_slug: str | None =
     out = []
     for m in LINK_RE.finditer(s):
         label, url = m.group(1), m.group(2)
-        dm = re.search(r"(?:,\s*|^)(\d{4}-\d{2}-\d{2})\b[^,\]]*$", label)
+        dm = re.search(r"(?:,\s*|^)(\d{4}-\d{2}-\d{2})\b(?:\s*\([^)]*\))?[^,\]]*$", label)
         d = dm.group(1) if dm else ""
         name = label[:dm.start()] if dm else label
         out.append({"kol_name": name.strip(), "date": d, "url": url if url.startswith("http") else ""})

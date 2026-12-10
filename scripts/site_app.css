@@ -125,3 +125,9 @@ table.t { border-collapse:collapse; font-size:.9rem; } table.t td, table.t th { 
   h1.pg { font-size:1.35rem; }
   article.md h1 { font-size:1.4rem; }
 }
+article.md img.thumb { width:48px; height:48px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-right:8px; float:left; }
+#shotbox { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:50; display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:24px 12px; }
+#shotbox .in { background:var(--bg, #fff); border-radius:10px; padding:12px; max-width:min(720px, 100%); }
+#shotbox .in .row { display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; }
+#shotbox img { display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; }
+.chip.shot { background:var(--side); }

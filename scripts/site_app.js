@@ -111,6 +111,7 @@
   // ---------- dữ liệu ----------
   function prepare() {
     LESSONS = DATA.lessons;
+    SHOTS = DATA.shots || {};
     BYID = {}; KOLS = {};
     LESSONS.forEach((l) => { BYID[l.id] = l; });
     DATA.kols.forEach((k) => { KOLS[k.slug] = k; });
@@ -284,6 +285,24 @@
     const p = pinOf(id);
     return `<div class="pinbar" data-id="${id}"><button data-pin="star" class="${p.star ? "on" : ""}" title="Quan trọng (+15 điểm)">⭐</button><button data-pin="done" class="${p.done ? "on" : ""}" title="Đã áp dụng">✔</button><button data-pin="no" class="${p.no ? "on" : ""}" title="Không hợp (−30 điểm)">✖</button></div>`;
   }
+  // ---------- ảnh chụp bài gốc ----------
+  let SHOTS = {};
+  function shotsOf(l) { return (l.sources || []).map((s) => s.url && SHOTS[s.url]).filter(Boolean); }
+  function shotBtn(hid) { return hid ? ` <button class="chip shot" type="button" data-shot="${esc(hid)}" title="Ảnh chụp bài gốc (đã mã hoá)">🖼 Xem bài gốc</button>` : ""; }
+  async function openShot(hid) {
+    let box = $("shotbox");
+    if (!box) {
+      box = document.createElement("div"); box.id = "shotbox";
+      box.addEventListener("click", (e) => { if (e.target === box || e.target.closest(".x")) box.remove(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("shotbox")) $("shotbox").remove(); });
+      document.body.appendChild(box);
+    }
+    box.innerHTML = '<div class="in"><p class="muted">Đang giải mã ảnh...</p></div>';
+    try {
+      const d = await C.fetchJson("s/" + hid + ".enc", PW);
+      box.innerHTML = `<div class="in"><div class="row"><a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Mở bài trên Facebook</a><button class="x" type="button">Đóng ✕</button></div><img alt="Ảnh chụp bài gốc" src="${esc(d.img)}"></div>`;
+    } catch (e) { box.innerHTML = '<div class="in"><p>Không tải được ảnh.</p><button class="x" type="button">Đóng ✕</button></div>'; }
+  }
   function cardHtml(l, terms) {
     const sc = dispScore(l), p = pinOf(l.id);
     const adj = sc != null && sc !== l.score ? ` <span class="muted small">(gốc ${l.score})</span>` : "";
@@ -300,7 +319,7 @@
     const sn = snippet(l, terms);
     return `<article class="card"><div class="row"><span class="mk" title="${esc(MARK_NAME[l.rating])}">${mkShow(l.rating)}</span>${sc != null ? `<span class="score" title="Điểm 0-100">${sc}</span>${adj}` : ""}${badges.join("")}</div>
       <h3><a href="#/lesson/${l.id}">${hl(l.title, terms)}</a></h3><p class="sum">${hl(plain(l.summary), terms)}</p>${sn ? `<p class="snip">${hl(sn, terms)}</p>` : ""}
-      <div class="row small muted">${kols} · ${esc(fmtDate(l.latest_date))}</div><div class="row">${tags}</div>${l.type === "lesson" ? pinBar(l.id) : ""}</article>`;
+      <div class="row small muted">${kols} · ${esc(fmtDate(l.latest_date))}</div><div class="row">${tags}${shotBtn(shotsOf(l)[0])}</div>${l.type === "lesson" ? pinBar(l.id) : ""}</article>`;
   }
   function opts(list, cur, all) { return `<option value="">${all}</option>` + list.map((x) => { const v = Array.isArray(x) ? x[0] : x, t = Array.isArray(x) ? x[1] : x; return `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(t)}</option>`; }).join(""); }
   function viewList(q) {
@@ -362,6 +381,7 @@
     $("cards").addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
+      if (b.dataset.shot) { openShot(b.dataset.shot); return; }
       if (b.dataset.pin) { const id = b.parentElement.dataset.id; setPin(id, { [b.dataset.pin]: !pinOf(id)[b.dataset.pin] }); draw(); return; }
       if (b.dataset.f) { const [k, v] = b.dataset.f.split(":"); const s = cur(); if (k === "kol") { s.kol = v; s.raw = true; } else s.tag = v; history.replaceState(null, "", hashFrom(s)); route(); }
     });
@@ -394,7 +414,7 @@
     setTitle(l.title);
     const sc = dispScore(l), p = pinOf(l.id), doc = DOCBYPATH[l.doc_path];
     const kv = (h, body) => (body ? `<div class="kv"><h3>${h}</h3><div>${body}</div></div>` : "");
-    const srcs = l.sources.map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name || kolName(s.kol))}</a>` : esc(s.name || kolName(s.kol))} <span class="muted small">${fmtDate(s.date)}</span></li>`).join("");
+    const srcs = l.sources.map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name || kolName(s.kol))}</a>` : esc(s.name || kolName(s.kol))} <span class="muted small">${fmtDate(s.date)}</span>${shotBtn(s.url && SHOTS[s.url])}</li>`).join("");
     let body = "";
     if (l.type === "conflict") body = kv("Bên A", inl(l.sides.a)) + kv("Bên B", inl(l.sides.b)) + kv("Nên nghiêng về", inl(l.sides.lean));
     else if (l.origin === "tonghop") body = kv("Ý chính · Áp dụng", inl(l.summary)) + kv("Đánh giá", inl(l.evaluation));
@@ -414,6 +434,7 @@
       ${kv("Tag", l.tags.map((t) => `<a class="chip" href="#/lessons?tag=${encodeURIComponent(t)}${l.origin === "kol" ? "&raw=1" : ""}">#${esc(t)}</a>`).join(" "))}
       ${doc ? `<p><a href="#/doc/${doc.id}?a=${encodeURIComponent(l.anchor)}">Mở trong tài liệu gốc (${esc(l.doc_path)})</a></p>` : ""}${parts}
       ${l.type === "lesson" ? `<div class="kv"><h3>Ghi chú của anh</h3><textarea id="note" placeholder="Ghi chú riêng (lưu trong trình duyệt này)">${esc(p.note || "")}</textarea></div>` : ""}</div>`;
+    $("view").querySelectorAll("button[data-shot]").forEach((b) => b.addEventListener("click", () => openShot(b.dataset.shot)));
     let tm;
     const nt = $("note");
     if (nt) nt.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(() => setPin(l.id, { note: nt.value }), 300); });
