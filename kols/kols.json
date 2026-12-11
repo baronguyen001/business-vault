@@ -343,6 +343,20 @@
       "substack": [],
       "web": [],
       "last_crawl": null
+    },
+    {
+      "slug": "quin-vuot-luoi",
+      "name": "Quin vượt lười",
+      "areas": [
+        "hoc-tap-phat-trien-ban-than",
+        "tu-duy-van-hanh"
+      ],
+      "facebook": [
+        "https://www.facebook.com/quinvuotluoi"
+      ],
+      "substack": [],
+      "web": [],
+      "last_crawl": null
     }
   ]
 }
