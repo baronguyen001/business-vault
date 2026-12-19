@@ -357,6 +357,20 @@
       "substack": [],
       "web": [],
       "last_crawl": null
+    },
+    {
+      "slug": "dan-koe",
+      "name": "Dan Koe",
+      "areas": [
+        "tu-duy-van-hanh",
+        "hoc-tap-phat-trien-ban-than"
+      ],
+      "facebook": [],
+      "substack": [
+        "https://substack.com/@thedankoe"
+      ],
+      "web": [],
+      "last_crawl": null
     }
   ]
 }
