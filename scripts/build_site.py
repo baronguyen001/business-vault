@@ -35,7 +35,8 @@ SOURCES = [
                "00_DE-XUAT_cai-tien-trang-vault_vi.md"]),
 ]
 ASSETS = [("site_crypto.js", "crypto.js"), ("site_unlock_store.js", "unlock-store.js"), ("site_app.js", "app.js"),
-          ("site_app.css", "app.css"), ("vendor/marked.min.js", "marked.min.js"), ("vendor/purify.min.js", "purify.min.js")]
+          ("site_app.css", "app.css"), ("vendor/marked.min.js", "marked.min.js"), ("vendor/purify.min.js", "purify.min.js"),
+          ("site_apple_touch_icon.png", "apple-touch-icon.png")]
 
 
 def env(name):
