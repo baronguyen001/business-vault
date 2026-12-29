@@ -359,6 +359,21 @@
       "last_crawl": null
     },
     {
+      "slug": "tuan-nguyen",
+      "name": "Tuan Nguyen (tuandotvn)",
+      "areas": [
+        "affiliate",
+        "oem-nhap-hang",
+        "tu-duy-van-hanh"
+      ],
+      "facebook": [
+        "https://www.facebook.com/tuandotvn"
+      ],
+      "substack": [],
+      "web": [],
+      "last_crawl": null
+    },
+    {
       "slug": "dan-koe",
       "name": "Dan Koe",
       "areas": [
