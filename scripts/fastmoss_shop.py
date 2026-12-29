@@ -248,7 +248,7 @@ def report(raw: dict) -> str:
     L += ["", "## Top sản phẩm (28 ngày)", "", "| # | Sản phẩm | Giá | Lên kệ | Bán | Doanh thu | KOC |", "|---|---|---|---|---|---|---|"]
     for i, g in enumerate(sorted(sold_items, key=lambda g: -(g.get("sale_amount") or 0))[:15], 1):
         L.append(f"| {i} | {shop_img.cell(g.get('img'))}{g['title'][:55]} | {g.get('price')} | {g.get('ctime','')[:10]} | {g.get('sold_count')} | {vnd(g.get('sale_amount'))} | {g.get('relate_author_count')} |")
-    L += ["", "## Nhận định (Claude viết)", "", "- (điền: shop thắng nhờ gì, 3 điều shop nhỏ học được, cơ hội affiliate/nhập hàng)", ""]
+    L += ["", "## Nhận định (Claude viết)", "", "- (điền: shop thắng nhờ gì, 3 điều shop nhỏ học được, cơ hội affiliate/nhập hàng; lấy brief trước: tao_vai.py ban-tren-san tai-chinh --viec mo-shop)", ""]
     return "\n".join(L)
 
 

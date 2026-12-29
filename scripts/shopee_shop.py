@@ -134,7 +134,7 @@ def report(raw: dict) -> str:
     ch = (raw.get("changes") or {}).get("totals") or {}
     if ch:
         L += ["", f"Biến động {raw['changes'].get('from')} → {raw['changes'].get('to')}: lượt bán 30 ngày {num(ch.get('sold_30d_from'))} → {num(ch.get('sold_30d_to'))}; {ch.get('rising_count')} mã tăng, {ch.get('falling_count')} mã giảm, {ch.get('price_changed')} mã đổi giá."]
-    L += ["", "## Nhận định (Claude viết)", "", "- (điền: shop thắng nhờ gì, điều học được, cơ hội affiliate/nhập hàng)", ""]
+    L += ["", "## Nhận định (Claude viết)", "", "- (điền: shop thắng nhờ gì, điều học được, cơ hội affiliate/nhập hàng; lấy brief trước: tao_vai.py ban-tren-san tai-chinh --viec mo-shop)", ""]
     return "\n".join(L)
 
 

@@ -87,7 +87,7 @@ def report(raw: dict) -> str:
         for i, (sid, a) in enumerate(sorted(agg.items(), key=lambda x: -x[1]["max"])[:15], 1):
             L.append(f"| {i} | [{a['name']}](https://shopee.vn/shop/{sid}) `{sid}` | {vnd(a['sum'])} | {vnd(a['max'])} | {', '.join(dict.fromkeys(a['kws']))} |")
         L.append("")
-    L += ["## Nhận định (Claude viết)", "", "- (điền)", ""]
+    L += ["## Nhận định (Claude viết)", "", "- (điền: lấy brief trước bằng tao_vai.py ban-tren-san tai-chinh --viec mo-shop)", ""]
     return "\n".join(L)
 
 

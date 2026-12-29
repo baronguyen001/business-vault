@@ -16,7 +16,7 @@ description: Dự án E:\business. Crawl/cập nhật bài của các KOL kinh d
    - Comment: `python scripts/enrich_fb.py comments --kol <slug>` (~20–30 giây/bài, chạy nền)
    - Transcript video: `python scripts/enrich_fb.py transcripts --kol <slug>` (faster-whisper small trên CPU, chạy nền)
    Ghi số bài mới của từng nguồn. FB chỉ đọc; gặp checkpoint (exit code 2) thì DỪNG, báo user, không thử lại liên tục.
-3. Rút bài học từ bản ghi MỚI (so với ngày "Nguồn đã xử lý" ở đầu `kols/<slug>/lessons.md`): giao sub-agent Sonnet đọc raw theo lô (không in cả file), cập nhật `kols/<slug>/lessons.md` theo đúng định dạng; ý trùng thì thêm nguồn. Cập nhật dòng "Nguồn đã xử lý".
+3. Rút bài học từ bản ghi MỚI (so với ngày "Nguồn đã xử lý" ở đầu `kols/<slug>/lessons.md`): giao sub-agent Sonnet đọc raw theo lô (không in cả file), cập nhật `kols/<slug>/lessons.md` theo đúng định dạng; ý trùng thì thêm nguồn. Trước khi giao, tạo brief vai phản biện và bảo sub-agent đọc trước: `python -X utf8 .claude/skills/co-van-kinh-doanh/scripts/tao_vai.py phan-bien-kol <vai của mảng> --viec rut-bai-hoc --out .work/vai_rut.md` (bảng chọn vai ở skill `co-van-kinh-doanh`). Cập nhật dòng "Nguồn đã xử lý".
 4. Gộp vào `lessons/<chủ-đề>.md` (oem-nhap-hang, affiliate, kinh-doanh-tri-thuc, tu-duy-van-hanh): thêm bài học mới, gắn nguồn KOL, không trùng.
 5. Cập nhật `last_crawl` trong `kols/kols.json` (sửa bằng Edit tool, không dùng Bash để ghi JSON). Ghi `00_HISTORY_vi.md`.
 6. Publish bản mã hoá: `python scripts/build_site.py`, rồi `git add -A && git commit -m "Cập nhật bài học <ngày>" && git push` (repo public `baronguyen001/business-vault`; `.gitignore` chỉ cho phép code + `docs/` mã hoá; trước khi push chạy `git grep --cached` kiểm không lộ email/mật khẩu). Trang: https://baronguyen001.github.io/business-vault/ (mật khẩu `BUSINESS_VAULT_PASSWORD` trong `.env`).
@@ -28,9 +28,10 @@ description: Dự án E:\business. Crawl/cập nhật bài của các KOL kinh d
 - Tạo `kols/<slug>/raw/`, rồi chạy luồng A cho KOL đó với `--months 6`.
 
 ## C. Đánh giá cơ hội
+- Trước tiên lấy brief vai, chọn vai theo bảng ở skill `co-van-kinh-doanh`: `python -X utf8 .claude/skills/co-van-kinh-doanh/scripts/tao_vai.py <vai chính> <vai soát> --viec cham-co-hoi`. Chấm 1–5 theo mốc trong brief, không chấm theo cảm giác. Có dòng `CẦN KIỂM LẠI` thì tra lại số trước.
 - Copy `opportunities/_template.md` thành `opportunities/<ten-co-hoi>.md`, điền dựa trên bài học liên quan (grep `lessons/`, `my-notes/`) và research thị trường (web search) khi cần số liệu.
 - Ràng buộc vốn/thời gian: đọc `my-notes/rang-buoc.md`. Vượt trần vốn thì đề xuất cách chia nhỏ bước thử.
-- Cập nhật `opportunities/_scorecard.md`. Cơ hội chọn "Làm thử" thì tạo plan trong `plans/`.
+- Cập nhật `opportunities/_scorecard.md`. Cơ hội chọn "Làm thử" thì tạo plan trong `plans/` theo `--viec ke-hoach`.
 
 ## Ghi chú kỹ thuật (đã kiểm chứng 09/12/2026)
 - Chạy crawl dài: xem `CLAUDE.md` mục Crawl (hàng đợi `scripts/queue_lib.sh` + `scripts/watchdog.py`, chạy bằng Start-Process). Ảnh bài gốc: `python scripts/shot_posts.py` (chụp popup bài qua CDP `Page.captureScreenshot`, bỏ reel/video), sau đó build.

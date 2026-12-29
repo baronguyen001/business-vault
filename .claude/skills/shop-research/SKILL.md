@@ -49,7 +49,7 @@ python scripts/shopee_market.py --sector my-pham      # thoi-trang | cong-nghe |
 - Báo cáo `research/shops/shopee-top-shop-<ngày>.md`. Sau đó chọn shop độc lập (không phải Mall của hãng lớn) để mổ bằng `shopee_shop.py`.
 
 ## Viết nhận định (bắt buộc sau khi chạy script)
-Script tạo `research/shops/<sàn>-<slug>-<ngày>.md` với số liệu và mục "Nhận định (Claude viết)". Claude điền:
+Script tạo `research/shops/<sàn>-<slug>-<ngày>.md` với số liệu và mục "Nhận định (Claude viết)". Trước khi viết, chạy `python -X utf8 .claude/skills/co-van-kinh-doanh/scripts/tao_vai.py ban-tren-san tai-chinh --viec mo-shop` rồi làm theo (phí sàn, thuế, phép tính một đơn, giá xưởng tối đa). Claude điền:
 1. Shop thắng nhờ gì (kênh nào ra tiền, cơ cấu giá rẻ kéo đơn / chủ lực kéo tiền, KOC nhỏ hay lớn, live đều, quảng cáo).
 2. 3 điều shop nhỏ học được (hành động cụ thể).
 3. Gợi ý cơ hội cho chủ dự án (ghi rõ là suy luận): sản phẩm affiliate (hoa hồng, lượt bán), mẫu đáng tra giá xưởng để nhập/OEM.

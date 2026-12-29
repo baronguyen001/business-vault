@@ -14,7 +14,7 @@ Ngôn ngữ: tiếng Việt có dấu đầy đủ.
 - `plans/`: plan triển khai cho cơ hội đã chọn.
 - `research/shops/`: báo cáo mổ shop TikTok/Shopee; `research/fastmoss/`, `research/shopee/`: dữ liệu thô (không commit).
 - `scripts/`: crawler. `.work/`: file tạm, có thể xoá.
-- Skill dự án: `.claude/skills/kol-lessons/` (crawl, cập nhật, đánh giá cơ hội); `.claude/skills/shop-research/` (điều tra doanh số shop qua FastMoss + shopeeanalytics).
+- Skill dự án: `.claude/skills/kol-lessons/` (crawl, cập nhật, đánh giá cơ hội); `.claude/skills/shop-research/` (điều tra doanh số shop qua FastMoss + shopeeanalytics); `.claude/skills/co-van-kinh-doanh/` (vai chuyên gia, mốc chấm, thuế/phí/giá thuê Hà Nội có ngày kiểm; hai skill trên gọi tới).
 
 ## Quy ước ghi bài học
 Mỗi bài học là một mục:
@@ -31,7 +31,7 @@ Mỗi bài học là một mục:
 - Comment chỉ lấy khi có Q&A hoặc phản biện thực chiến; transcript video là ASR chưa sửa nên tên riêng có thể sai.
 
 ## Chấm cơ hội
-Dùng `opportunities/_template.md` (9 tiêu chí, thang 1–5). Ràng buộc vốn/thời gian của chủ dự án: xem `my-notes/rang-buoc.md` (riêng tư).
+Dùng `opportunities/_template.md` (9 tiêu chí, thang 1–5), mốc từng mức ở skill `co-van-kinh-doanh`. Ràng buộc vốn/thời gian của chủ dự án: xem `my-notes/rang-buoc.md` (riêng tư).
 
 ## Crawl
 - Trình duyệt: dùng chung browser điều tra của `E:\content-factory` (CDP 9334, đã đăng nhập FB). Mở: `python E:/content-factory/scripts/research_browser.py open`. Không dùng cổng 9222/9333/9433.
