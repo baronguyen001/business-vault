@@ -66,6 +66,12 @@ def parse_date(s):
     return None
 
 
+def text_key(rec):
+    """Khoa so trung theo (ngay, noi dung): FB cap pfbid khac nhau cho cung mot bai. Caption ngan thi khong so."""
+    text = " ".join((rec.get("text") or "").split())
+    return (rec.get("date") or "", text) if len(text) >= 40 else None
+
+
 def clean_url(u):
     p = urlparse(u)
     q = parse_qs(p.query)
@@ -129,7 +135,9 @@ def main():
     since = datetime.now() - timedelta(days=30 * a.months)
     out = ROOT / "kols" / a.kol / "raw" / "facebook.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
-    seen = {json.loads(l)["url"] for l in out.read_text(encoding="utf-8").splitlines() if l.strip()} if out.exists() else set()
+    old = [json.loads(l) for l in out.read_text(encoding="utf-8").splitlines() if l.strip()] if out.exists() else []
+    seen = {r["url"] for r in old}
+    seen_text = {text_key(r) for r in old} - {None}
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         b = p.chromium.connect_over_cdp(CDP)
@@ -172,14 +180,17 @@ def main():
                                 old_streak += 1
                             elif d:
                                 old_streak = 0
-                            if url in seen:
+                            day = d.strftime("%Y-%m-%d") if d else ""
+                            key = text_key({"date": day, "text": rec.get("text")})
+                            if url in seen or key in seen_text:
                                 seen_streak += 1
                                 continue
                             seen_streak = 0
                             if d and d < since:
                                 continue
-                            rec.update(source="facebook", profile=profile, url=url, date=d.strftime("%Y-%m-%d") if d else "",
+                            rec.update(source="facebook", profile=profile, url=url, date=day,
                                        date_raw=date_raw, kind=kind_of(url, rec), collected=datetime.now().isoformat(timespec="seconds"))
+                            if key: seen_text.add(key)
                             fh.write(json.dumps(rec, ensure_ascii=False) + "\n"); fh.flush()
                             seen.add(url); new += 1
                             print(f"+ {rec['date']} {rec['kind']} {len(rec['text'])}c {url[:70]}", flush=True)
